@@ -19,9 +19,13 @@
             --border: #333537;
             --bg-chat-user: #2b2c2e;
             --sidebar-width: 260px;
-            --header-height: 60px;
+            --header-height: 70px;
             --font-sans: 'Inter', sans-serif;
             --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Status Colors */
+            --status-success: #10b981;
+            --status-error: #ef4444;
         }
 
         * {
@@ -82,10 +86,6 @@
             box-shadow: 0 6px 16px rgba(168, 85, 247, 0.3);
         }
 
-        .btn-new-chat:active {
-            transform: translateY(0);
-        }
-
         .chat-history {
             flex: 1;
             overflow-y: auto;
@@ -95,7 +95,6 @@
             gap: 4px;
         }
 
-        /* Custom Scrollbar for Sidebar and Chat */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -106,9 +105,6 @@
         ::-webkit-scrollbar-thumb {
             background: #424242;
             border-radius: 99px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #4f4f4f;
         }
 
         .history-item {
@@ -126,11 +122,7 @@
             transition: var(--transition-smooth);
         }
 
-        .history-item:hover {
-            background-color: #2a2b2d;
-        }
-
-        .history-item.active {
+        .history-item:hover, .history-item.active {
             background-color: #333537;
         }
 
@@ -149,25 +141,27 @@
             background-color: var(--bg-main);
         }
 
-        /* Header */
+        /* Header Engine Config Block */
         .header {
             height: var(--header-height);
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
-            padding: 0 20px;
+            padding: 0 24px;
             justify-content: space-between;
             background-color: rgba(19, 19, 20, 0.8);
             backdrop-filter: blur(12px);
             position: sticky;
             top: 0;
             z-index: 50;
+            gap: 16px;
         }
 
         .header-left {
             display: flex;
             align-items: center;
             gap: 12px;
+            flex-shrink: 0;
         }
 
         .mobile-toggle {
@@ -184,24 +178,50 @@
             background-color: #232425;
         }
 
-        .model-selector {
+        /* API Routing Configurations Panels */
+        .config-panel {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-weight: 500;
-            font-size: 1rem;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
-        .model-badge {
-            background-color: #232425;
+        .input-group {
+            display: flex;
+            align-items: center;
+            background-color: #1e1f20;
             border: 1px solid var(--border);
-            padding: 4px 8px;
-            border-radius: 6px;
+            border-radius: 8px;
+            padding: 4px 10px;
+            transition: var(--transition-smooth);
+        }
+
+        .input-group:focus-within {
+            border-color: var(--accent);
+        }
+
+        .input-group label {
             font-size: 0.75rem;
-            color: var(--accent);
+            color: var(--text-muted);
             text-transform: uppercase;
             font-weight: 600;
+            margin-right: 8px;
             letter-spacing: 0.05em;
+            user-select: none;
+        }
+
+        .input-group input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            width: 180px;
+        }
+        
+        .input-group input#modelName {
+            width: 110px;
         }
 
         /* Message Canvas */
@@ -222,7 +242,6 @@
             gap: 24px;
         }
 
-        /* Message Entry Layout */
         .message {
             display: flex;
             gap: 16px;
@@ -231,14 +250,8 @@
         }
 
         @keyframes slideUpFade {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .avatar {
@@ -279,12 +292,70 @@
             display: inline-block;
             max-width: 85%;
         }
-        
-        .message.bot .message-text {
-            display: block;
+
+        /* System Action Toasts */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
-        /* Typing Dot Animation */
+        .toast {
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        @keyframes toastIn {
+            from { transform: translateY(-20px) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .toast.success {
+            background-color: var(--status-success);
+            border-left: 4px solid #047857;
+        }
+
+        .toast.error {
+            background-color: var(--status-error);
+            border-left: 4px solid #b91c1c;
+        }
+
+        /* Inline Error Inside Stream Canvas */
+        .error-block {
+            color: #ffffff;
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--status-error);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .error-block-title {
+            color: #fca5a5;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Typing Dots */
         .typing-indicator {
             display: flex;
             align-items: center;
@@ -299,24 +370,12 @@
             border-radius: 50%;
             animation: bounce 1.4s infinite ease-in-out both;
         }
-
         .typing-dot:nth-child(1) { animation-delay: -0.32s; }
         .typing-dot:nth-child(2) { animation-delay: -0.16s; }
 
         @keyframes bounce {
             0%, 80%, 100% { transform: scale(0); }
             40% { transform: scale(1.0); }
-        }
-
-        /* Error Messaging */
-        .error-message {
-            color: #ef4444;
-            background-color: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-            padding: 12px 16px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            margin-top: 8px;
         }
 
         /* Footer Input Area */
@@ -336,11 +395,6 @@
             padding: 10px 14px;
             display: flex;
             align-items: flex-end;
-            transition: border-color 0.2s ease;
-        }
-
-        .input-panel:focus-within {
-            border-color: #4c4f52;
         }
 
         .input-panel textarea {
@@ -356,10 +410,6 @@
             max-height: 200px;
             height: 24px;
             padding-right: 44px;
-        }
-
-        .input-panel textarea::placeholder {
-            color: var(--text-muted);
         }
 
         .btn-send {
@@ -379,56 +429,32 @@
             transition: var(--transition-smooth);
         }
 
-        .btn-send:hover {
-            background-color: #ffffff;
-            transform: scale(1.04);
-        }
+        .btn-send:hover { background-color: #ffffff; }
 
-        .btn-send:disabled {
-            background-color: #2d2f30;
-            color: var(--text-muted);
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Overlay backdrop for mobile slide-out view */
         .sidebar-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(4px);
             z-index: 90;
         }
 
-        /* --- Responsive Queries (<768px) --- */
         @media (max-width: 768px) {
-            .mobile-toggle {
-                display: block;
-            }
-
-            .sidebar {
-                position: fixed;
-                left: 0;
-                top: 0;
-                bottom: 0;
-                transform: translateX(-100%);
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
-            .sidebar.open + .sidebar-overlay {
-                display: block;
-            }
+            .mobile-toggle { display: block; }
+            .sidebar { position: fixed; transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar.open + .sidebar-overlay { display: block; }
+            .header { flex-direction: column; height: auto; padding: 12px 16px; align-items: flex-start; gap: 10px; }
+            .config-panel { width: 100%; gap: 8px; }
+            .input-group { flex: 1; min-width: 140px; }
+            .input-group input { width: 100% !important; }
         }
     </style>
 </head>
 <body>
+
+    <div class="toast-container" id="toastContainer"></div>
 
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -437,10 +463,10 @@
                 New Chat
             </button>
         </div>
-        <nav class="chat-history" id="chatHistory">
+        <nav class="chat-history">
             <div class="history-item active">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                Ollama Streaming Engine
+                Dynamic Stream Engine
             </div>
         </nav>
     </aside>
@@ -450,33 +476,38 @@
     <main class="workspace">
         <header class="header">
             <div class="header-left">
-                <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Toggle Navigation Panel">
+                <button class="mobile-toggle" onclick="toggleSidebar()">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                 </button>
-                <div class="model-selector">
-                    <span>NexusAI Core</span>
-                    <span class="model-badge">Ollama Llama3</span>
+            </div>
+            
+            <div class="config-panel">
+                <div class="input-group">
+                    <label for="apiUrl">API Target</label>
+                    <input type="text" id="apiUrl" value="http://localhost:11434/api/generate" placeholder="http://...">
+                </div>
+                <div class="input-group">
+                    <label for="modelName">Model</label>
+                    <input type="text" id="modelName" value="llama3" placeholder="model identification">
                 </div>
             </div>
         </header>
 
         <div class="message-container" id="messageContainer">
             <div class="message-wrapper" id="messageFlow">
-                
                 <div class="message bot">
                     <div class="avatar">AI</div>
                     <div class="message-body">
-                        <div class="message-text">Hello! I am connected to your local Ollama runtime node. Ask me anything to begin processing your streaming response context.</div>
+                        <div class="message-text">Interface initialized. Confirm your local parameters above, enter your target context prompt, and start generating.</div>
                     </div>
                 </div>
-
             </div>
         </div>
 
         <footer class="footer">
             <div class="input-panel">
-                <textarea id="userInput" placeholder="Message NexusAI..." rows="1" oninput="adjustTextAreaHeight(this)"></textarea>
-                <button class="btn-send" id="btnSend" onclick="submitMessage()" aria-label="Send query context line">
+                <textarea id="userInput" placeholder="Ask anything..." rows="1" oninput="adjustTextAreaHeight(this)"></textarea>
+                <button class="btn-send" id="btnSend" onclick="submitMessage()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
             </div>
@@ -488,21 +519,35 @@
         const flowContainer = document.getElementById('messageFlow');
         const scrollWindow = document.getElementById('messageContainer');
         const sidebar = document.getElementById('sidebar');
-        const sendButton = document.getElementById('btnSend');
+        const toastContainer = document.getElementById('toastContainer');
 
-        // Automatic Textarea resizing calculation
         function adjustTextAreaHeight(el) {
-            el.style.height = '24px'; // Base benchmark
-            const targetHeight = Math.min(el.scrollHeight - 12, 200);
-            el.style.height = targetHeight + 'px';
+            el.style.height = '24px';
+            el.style.height = Math.min(el.scrollHeight - 12, 200) + 'px';
         }
 
-        // Toggle Sidebar visibility on structural breaks (Mobile view)
         function toggleSidebar() {
             sidebar.classList.toggle('open');
         }
 
-        // Keybinding Handlers
+        // Notification Alerts Module
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' 
+                ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`
+                : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'toastIn 0.3s ease reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
         textarea.addEventListener('keydown', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -515,58 +560,54 @@
                 <div class="message bot">
                     <div class="avatar">AI</div>
                     <div class="message-body">
-                        <div class="message-text">Workspace wiped clean. System operational. Enter prompts below.</div>
+                        <div class="message-text">Workspace reset complete. All memory registers cleared.</div>
                     </div>
                 </div>
             `;
+            showToast('Workspace wiped clean.');
             if (window.innerWidth <= 768) toggleSidebar();
         }
 
-        // Scroll lock positioning engine
         function autoScrollToBottom() {
-            scrollWindow.scrollTo({
-                top: scrollWindow.scrollHeight,
-                behavior: 'smooth'
-            });
+            scrollWindow.scrollTo({ top: scrollWindow.scrollHeight, behavior: 'smooth' });
         }
 
-        // Main Ollama Streaming API Implementation
+        // Processing Pipeline Core Engine
         async function submitMessage() {
             const prompt = textarea.value.trim();
-            if (!prompt) return;
+            const targetUrl = document.getElementById('apiUrl').value.trim();
+            const selectedModel = document.getElementById('modelName').value.trim();
 
-            // Render user bubble immediately
+            if (!prompt) return;
+            if (!targetUrl) {
+                showToast('API URL field cannot be empty.', 'error');
+                return;
+            }
+
             appendMessage(prompt, 'user');
-            
-            // Re-zero operational layout metrics
             textarea.value = '';
             textarea.style.height = '24px';
             
-            // Render bouncing three-dot loader
             const loaderId = appendTypingIndicator();
             autoScrollToBottom();
 
             try {
-                // Initialize request pipeline to default local Ollama distribution channel
-                const response = await fetch('http://localhost:11434/api/generate', {
+                const response = await fetch(targetUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        model: 'llama3', // Standard robust baseline fallback identifier matching modern distributions
+                        model: selectedModel || 'llama3',
                         prompt: prompt,
                         stream: true
                     })
                 });
 
-                if (!response.ok) throw new Error(`HTTP Error context: ${response.status}`);
+                if (!response.ok) throw new Error(`HTTP Error Status: ${response.status}`);
 
-                // Strip the typing placeholder exactly as response data starts arriving
                 removeElement(loaderId);
+                showToast('Stream established successfully!', 'success');
 
-                // Build modern semantic structural system block placeholder for incoming tokens
                 const targetTextDiv = instantiateBotBubble();
-                
-                // Initialize stream buffer readers
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder('utf-8');
                 let buffer = '';
@@ -575,11 +616,8 @@
                     const { done, value } = await reader.read();
                     if (done) break;
 
-                    // Concatenate the chunk to the existing buffer safely
                     buffer += decoder.decode(value, { stream: true });
                     const lines = buffer.split('\n');
-
-                    // Retain the last unfinished element inside buffer stack loop
                     buffer = lines.pop();
 
                     for (const line of lines) {
@@ -587,55 +625,46 @@
                         try {
                             const parsedChunk = JSON.parse(line);
                             if (parsedChunk.response) {
-                                // Append raw continuous streaming text output directly into targeted bubble
                                 targetTextDiv.textContent += parsedChunk.response;
                                 autoScrollToBottom();
                             }
                         } catch (err) {
-                            console.warn("Fault parsing line segment chunk:", err);
+                            console.warn("Error parsing chunk array element:", err);
                         }
                     }
                 }
 
-                // Handle remaining payload line fragment if present
                 if (buffer.trim()) {
                     try {
                         const parsedChunk = JSON.parse(buffer);
-                        if (parsedChunk.response) {
-                            targetTextDiv.textContent += parsedChunk.response;
-                        }
+                        if (parsedChunk.response) targetTextDiv.textContent += parsedChunk.response;
                     } catch (e) {}
                 }
 
             } catch (error) {
-                console.error("Pipeline failure connection error:", error);
+                console.error("Connection crashed:", error);
                 removeElement(loaderId);
-                appendErrorMessage(
-                    "CORS or Connection Error: Ensure Ollama is running locally with OLLAMA_ORIGINS='*' environments explicitly enabled."
+                
+                // Fire notification system failure alert
+                showToast('Connection Refused', 'error');
+                
+                // Embed inline debugging instruction panel
+                appendInlineError(
+                    `Failed to connect to endpoint: ${targetUrl}`,
+                    "Verify the host service is active, the model matches, and CORS headers are configured via OLLAMA_ORIGINS='*' variables."
                 );
                 autoScrollToBottom();
             }
         }
 
-        // DOM Manipulators / Elements Generator Framework
         function appendMessage(text, sender) {
             const msgDiv = document.createElement('div');
             msgDiv.className = `message ${sender}`;
-            
-            const avatar = document.createElement('div');
-            avatar.className = 'avatar';
-            avatar.textContent = sender === 'user' ? 'ME' : 'AI';
-
-            const body = document.createElement('div');
-            body.className = 'message-body';
-
-            const textDiv = document.createElement('div');
-            textDiv.className = 'message-text';
-            textDiv.textContent = text;
-
-            body.appendChild(textDiv);
-            msgDiv.appendChild(avatar);
-            msgDiv.appendChild(body);
+            msgDiv.innerHTML = `
+                <div class="avatar">${sender === 'user' ? 'ME' : 'AI'}</div>
+                <div class="message-body"><div class="message-text"></div></div>
+            `;
+            msgDiv.querySelector('.message-text').textContent = text;
             flowContainer.appendChild(msgDiv);
         }
 
@@ -644,14 +673,11 @@
             const msgDiv = document.createElement('div');
             msgDiv.className = 'message bot';
             msgDiv.id = uniqueId;
-
             msgDiv.innerHTML = `
                 <div class="avatar">AI</div>
                 <div class="message-body">
                     <div class="typing-indicator">
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
                     </div>
                 </div>
             `;
@@ -662,45 +688,29 @@
         function instantiateBotBubble() {
             const msgDiv = document.createElement('div');
             msgDiv.className = 'message bot';
-            
-            const avatar = document.createElement('div');
-            avatar.className = 'avatar';
-            avatar.textContent = 'AI';
-
-            const body = document.createElement('div');
-            body.className = 'message-body';
-
-            const textDiv = document.createElement('div');
-            textDiv.className = 'message-text';
-
-            body.appendChild(textDiv);
-            msgDiv.appendChild(avatar);
-            msgDiv.appendChild(body);
+            msgDiv.innerHTML = `
+                <div class="avatar">AI</div>
+                <div class="message-body"><div class="message-text"></div></div>
+            `;
             flowContainer.appendChild(msgDiv);
-            
-            return textDiv;
+            return msgDiv.querySelector('.message-text');
         }
 
-        function appendErrorMessage(errorText) {
+        function appendInlineError(title, text) {
             const msgDiv = document.createElement('div');
             msgDiv.className = 'message bot';
-            
-            const avatar = document.createElement('div');
-            avatar.className = 'avatar';
-            avatar.textContent = 'ERR';
-            avatar.style.borderColor = '#ef4444';
-            avatar.style.color = '#ef4444';
-
-            const body = document.createElement('div');
-            body.className = 'message-body';
-
-            const errorDiv = document.createElement('div');
-            errorDiv.className = 'error-message';
-            errorDiv.textContent = errorText;
-
-            body.appendChild(errorDiv);
-            msgDiv.appendChild(avatar);
-            msgDiv.appendChild(body);
+            msgDiv.innerHTML = `
+                <div class="avatar" style="color:var(--status-error); border-color:var(--status-error)">!</div>
+                <div class="message-body">
+                    <div class="error-block">
+                        <div class="error-block-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            <span>${title}</span>
+                        </div>
+                        <div>${text}</div>
+                    </div>
+                </div>
+            `;
             flowContainer.appendChild(msgDiv);
         }
 
